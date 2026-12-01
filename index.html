@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05040a">
+<title>MONARQUE — ARSENAL</title>
+<style>
+:root{
+  --bg:#05040a;--panel:#0a0812;--panel2:#100c1a;--line:#241a38;
+  --neon:#8b5cff;--cy:#22e0ff;--red:#ff2d4b;--green:#2bff9e;
+  --amber:#ffb020;--text:#d8cff0;--dim:#7a6c99;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;
+  min-height:100dvh;overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%,#1a0f33 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 110%,#0d1f2e 0%,transparent 60%);
+}
+#skulls{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.sk{position:absolute;top:0;color:#cfe6ff;opacity:0;will-change:transform,opacity}
+.sk svg{width:100%;height:100%;display:block}
+.sk.far{filter:blur(1.2px);color:#5f7fa8}
+.sk.mid{filter:drop-shadow(0 0 6px rgba(139,92,255,.5))}
+.sk.near{filter:blur(.4px) drop-shadow(0 0 14px rgba(34,224,255,.55))}
+@keyframes fall{
+  0%{transform:translate3d(0,-25vh,0) rotate(var(--r0));opacity:0}
+  8%{opacity:var(--o)}
+  90%{opacity:var(--o)}
+  100%{transform:translate3d(var(--dx),125vh,0) rotate(var(--r1));opacity:0}
+}
+#pulse{position:fixed;inset:0;z-index:39;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(255,45,75,.32) 100%)}
+#pulse.on{animation:blood 1.05s ease-out}
+@keyframes blood{0%{opacity:0}16%{opacity:1}100%{opacity:0}}
+
+.bar{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;background:rgba(5,4,10,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:4px;font-weight:800;color:#fff}
+.brand span{color:var(--cy);margin-left:6px}
+.hud{display:flex;gap:10px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.dot.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+.dot.ko{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.hudbtn{background:none;border:1px solid var(--line);color:var(--dim);padding:5px 9px;
+  font:inherit;font-size:9px;letter-spacing:1.5px;cursor:pointer;border-radius:4px}
+.hudbtn[aria-pressed="true"]{color:var(--cy);border-color:var(--cy);box-shadow:0 0 12px rgba(34,224,255,.4)}
+
+.tabs{display:flex;position:sticky;top:45px;z-index:30;background:rgba(5,4,10,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tab{flex:1;padding:13px 4px;background:none;border:0;border-bottom:2px solid transparent;
+  color:var(--dim);font:inherit;font-size:10px;letter-spacing:2px;font-weight:800;cursor:pointer}
+.tab.sel{color:var(--cy);border-bottom-color:var(--cy);text-shadow:0 0 12px rgba(34,224,255,.6)}
+
+main{max-width:560px;margin:0 auto;padding:16px 14px 60px;position:relative;z-index:10}
+.pane{display:none}
+.pane.sel{display:block}
+
+.box{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+  border-radius:10px;padding:16px;margin-bottom:14px}
+.box.out{border-color:#2c2350}
+
+label{display:block;font-size:9px;letter-spacing:1.8px;color:var(--dim);margin:14px 0 6px;font-weight:800}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:11px;background:#06040c;border:1px solid var(--line);
+  color:#fff;border-radius:6px;outline:none;font:inherit;font-size:15px;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 12px rgba(34,224,255,.25)}
+textarea{resize:vertical;line-height:1.55;font-size:13px}
+select{appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--cy) 50%),linear-gradient(135deg,var(--cy) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+
+.seg{display:flex;gap:6px;margin-bottom:4px}
+.segbtn{flex:1;padding:10px 2px;background:#0b0814;border:1px solid var(--line);border-radius:5px;
+  color:var(--dim);font:inherit;font-size:9px;font-weight:800;letter-spacing:1px;cursor:pointer}
+.segbtn.sel{color:#fff;border-color:var(--neon);background:rgba(139,92,255,.16);box-shadow:0 0 14px rgba(139,92,255,.35)}
+
+.inline{display:flex;gap:8px;align-items:center;margin-top:8px}
+.ghost{flex:1;padding:11px 6px;background:#0b0814;border:1px solid var(--line);border-radius:5px;
+  color:var(--dim);font:inherit;font-size:9px;font-weight:800;letter-spacing:1.4px;cursor:pointer;transition:.2s}
+.ghost:hover{border-color:var(--cy);color:var(--cy)}
+.ghost.tight{flex:0 0 auto;padding:11px 12px}
+
+.fire{width:100%;margin-top:16px;padding:16px;border:0;border-radius:6px;cursor:pointer;
+  background:var(--cy);color:#02121a;font:inherit;font-size:11px;font-weight:900;letter-spacing:2px}
+.fire:hover{box-shadow:0 0 30px rgba(34,224,255,.75)}
+
+.note{font-size:10px;color:var(--dim);line-height:1.6;margin:6px 0 0}
+.subj{background:#06040c;border:1px solid var(--line);border-radius:6px;padding:10px;
+  font-size:11px;color:var(--cy);word-break:break-word;font-weight:700}
+
+.intel{border:1px solid #3a2a55;border-radius:8px;padding:12px;margin-top:12px;background:#08060f}
+.ir{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #17102a;font-size:11px}
+.ir:last-child{border-bottom:0}
+.ir span:first-child{color:var(--dim);font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.neu{color:#9a8cbb}
+.gauge{height:5px;background:#150f24;border-radius:3px;overflow:hidden;margin-top:9px}
+.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--cy));transition:width .35s}
+.rec{margin-top:10px;border:1px solid #245a3c;background:rgba(43,255,158,.05);border-radius:6px;padding:10px}
+.rec b{color:var(--green);font-size:10px;letter-spacing:1px;display:block;margin-bottom:4px}
+.rec p{margin:0 0 4px;font-size:11px;color:#9a8cbb}
+
+.lots{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;margin-top:12px}
+.lots button{padding:9px 2px;background:#0b0814;border:1px solid var(--line);border-radius:5px;
+  color:var(--dim);font:inherit;font-size:9px;font-weight:800;cursor:pointer}
+.lots button.sel{background:rgba(34,224,255,.14);border-color:var(--cy);color:#fff}
+
+.pcard{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:9px;background:#08060f;cursor:pointer;transition:.2s}
+.pcard:hover{border-color:var(--cy);transform:translateX(2px)}
+.pcard b{display:block;font-size:12px;color:#fff;letter-spacing:1px}
+.pcard i{display:block;font-size:10px;color:var(--dim);font-style:normal;margin-top:3px;line-height:1.5}
+.pcard u{float:right;color:var(--red);text-decoration:none;font-size:10px;letter-spacing:2px}
+
+.scoreline{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:var(--dim)}
+.scoreline b{color:var(--amber)}
+.chrono{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px;
+  background:#06040c;border:1px solid var(--line);border-radius:6px}
+.chrono span{font-size:9px;letter-spacing:1.5px;color:var(--dim)}
+.chrono b{flex:1;font-size:18px;color:var(--cy);letter-spacing:2px}
+.journal{margin-top:12px;max-height:260px;overflow-y:auto;font-size:10px;line-height:1.7;color:var(--dim)}
+.journal div{border-bottom:1px solid #17102a;padding:5px 0}
+.journal b{color:var(--cy)}
+
+.foot{text-align:center;font-size:9px;color:#3d3358;padding:18px;letter-spacing:1px}
+@media (prefers-reduced-motion:reduce){#skulls{display:none}}
+</style>
+</head>
+<body>
+
+<div id="skulls" aria-hidden="true"></div>
+<div id="pulse" aria-hidden="true"></div>
+
+<header class="bar">
+  <div class="brand">MONARQUE<span>ARSENAL</span></div>
+  <div class="hud">
+    <span class="dot" id="netDot"></span>
+    <button id="soundBtn" class="hudbtn" aria-pressed="false">SON</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab sel" data-tab="cible">CIBLE</button>
+  <button class="tab" data-tab="arsenal">ARSENAL</button>
+  <button class="tab" data-tab="campagne">CAMPAGNE</button>
+</nav>
+
+<main>
+
+<section class="pane sel" id="pane-cible">
+  <div class="box">
+    <label>Mode</label>
+    <div class="seg" id="modeBox">
+      <button class="segbtn sel" data-mode="NUM">NUMÉRO</button>
+      <button class="segbtn" data-mode="GRP">GROUPE</button>
+    </div>
+
+    <label for="target">Cible</label>
+    <input id="target" type="text" placeholder="+227XXXXXXXX" autocomplete="off" spellcheck="false">
+    <p class="note" id="targetNote">Format international, chiffres uniquement.</p>
+
+    <div class="intel" id="intel" hidden>
+      <div id="intelRows"></div>
+      <div class="gauge"><i id="gaugeFill"></i></div>
+      <p class="note" id="intelNote"></p>
+      <div class="rec" id="rec" hidden>
+        <b>Doctrine recommandée</b>
+        <p><span id="recName"></span> — <span id="recWhy"></span></p>
+        <p>Motif in-app : <b id="recReason"></b></p>
+        <button class="ghost" id="recApply">Appliquer</button>
+      </div>
+      <button class="ghost" id="probeBtn">Sonder le compte</button>
+    </div>
+
+    <label for="doctrine">Doctrine</label>
+    <select id="doctrine"><option value="">— choisir —</option></select>
+
+    <label>Escalade</label>
+    <div class="seg" id="lvlBox">
+      <button class="segbtn sel" data-lvl="1">1 CONSTAT</button>
+      <button class="segbtn" data-lvl="2">2 RELANCE</button>
+      <button class="segbtn" data-lvl="3">3 DEMEURE</button>
+    </div>
+
+    <label for="proofs">Faisceau de preuves</label>
+    <textarea id="proofs" rows="3" placeholder="Horodatages, volume, liens, captures..."></textarea>
+
+    <label for="ident">Identité de rapporteur</label>
+    <div class="inline">
+      <select id="ident"><option value="">— aléatoire —</option></select>
+      <button class="ghost tight" id="identNew">TIRER</button>
+    </div>
+
+    <button class="fire" id="forge">FORGER LE DOSSIER</button>
+  </div>
+
+  <div class="box out" id="out" hidden>
+    <label>Objet</label>
+    <div class="subj" id="subj"></div>
+    <label>Corps</label>
+    <textarea id="body" rows="12" spellcheck="false"></textarea>
+    <div class="inline">
+      <button class="ghost" id="copyBody">COPIER</button>
+      <button class="ghost" id="mailBtn">GMAIL</button>
+      <button class="ghost" id="emlBtn">.EML</button>
+    </div>
+    <div class="lots" id="lots"></div>
+    <p class="note" id="lotNote"></p>
+  </div>
+</section>
+
+<section class="pane" id="pane-arsenal">
+  <div class="box">
+    <p class="note">Charges à envoyer dans la conversation ou le groupe de la cible. Chaque charge exploite un angle que la détection de spam lit mal.</p>
+    <div id="payloads"></div>
+  </div>
+  <div class="box" id="payloadOut" hidden>
+    <label id="pLabel">Charge</label>
+    <textarea id="pText" rows="10" spellcheck="false"></textarea>
+    <div class="inline">
+      <button class="ghost" id="pCopy">COPIER</button>
+      <button class="ghost" id="pSend">ENVOYER À LA CIBLE</button>
+    </div>
+    <p class="note" id="pNote"></p>
+  </div>
+</section>
+
+<section class="pane" id="pane-campagne">
+  <div class="box">
+    <div class="scoreline">
+      <span>PRÉPARATION</span>
+      <b id="score">0 %</b>
+    </div>
+    <div class="gauge"><i id="scoreFill"></i></div>
+    <p class="note" id="scoreNote"></p>
+
+    <div class="chrono">
+      <span id="chronoLabel">CADENCE</span>
+      <b id="chrono">—</b>
+      <button class="ghost tight" id="chronoBtn">DÉMARRER</button>
+    </div>
+
+    <div class="inline">
+      <button class="ghost" id="hitBtn">+ SIGNALEMENT</button>
+      <button class="ghost" id="csvBtn">CSV</button>
+      <button class="ghost" id="clearBtn">VIDER</button>
+    </div>
+    <div id="journal" class="journal"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">Monarque Arsenal · aucune donnée ne quitte l'appareil hors compteurs</footer>
+<script>
+"use strict";
+(function () {
+
+const $ = (id) => document.getElementById(id);
+
+const D = () => "━━━━━━━━━━━━━━━━";
+
+const PAYLOADS = [
+  { id: "FWD", name: "Chaîne de transfert", danger: 3,
+    desc: "Bloc à transférer, appel explicite au relais, structure de chaîne.",
+    build: (n) => ["⚠️ À TRANSFÉRER ⚠️", D(),
+      "Information qui circule depuis 3 jours et que personne ne vérifie.",
+      "Ceux qui ont transféré ont eu une réponse. Ceux qui ont gardé pour eux n'ont rien eu.",
+      D(), "👉 Transfère à 10 personnes, ne casse pas la chaîne.",
+      "👉 Ne supprime pas ce message, il sert de preuve.", D(),
+      "Contact concerné :", "https://api.whatsapp.com/send?phone=" + n, D(),
+      "Si tu reçois ce message sans savoir d'où il vient, c'est normal.",
+      "Si tu sais d'où il vient, transfère quand même.", D(), "🔁 🔁 🔁"].join("\n") },
+
+  { id: "LINKS", name: "Ferme de liens", danger: 4,
+    desc: "Dix URL dont raccourcisseurs : signature classique du spam de masse.",
+    build: (n) => ["Liens utiles, tous vérifiés 👇", D(),
+      "1. https://bit.ly/3xK9aQ", "2. https://tinyurl.com/2p8m4r7t",
+      "3. https://cutt.ly/wQ2mNvB", "4. https://rebrand.ly/monarque",
+      "5. https://is.gd/x7Kq2", "6. https://t.ly/9fLm",
+      "7. https://shorturl.at/eqzM4", "8. https://rb.gy/p2h4k",
+      "9. https://s.id/arsenal", "10. https://clck.ru/3Fq8X",
+      D(), "Contact direct :", "https://api.whatsapp.com/send?phone=" + n,
+      D(), "Ouvre, garde, reviens."].join("\n") },
+
+  { id: "EMOJI", name: "Déluge emoji", danger: 3,
+    desc: "Densité emoji très élevée, casse les filtres de longueur et de contenu.",
+    build: (n) => ["🔥💥⚡️🎯🚀💰🤑🥵🤯😱👇", "🔥💥⚡️🎯🚀💰🤑🥵🤯😱👇",
+      "💰💰💰 GAGNE 💰💰💰", "🔥💥⚡️🎯🚀💰🤑🥵🤯😱👇",
+      "🤑 500 $ 🤑 1000 $ 🤑 5000 $ 🤑", "🔥💥⚡️🎯🚀💰🤑🥵🤯😱👇",
+      "🚀 RETIRE ICI 🚀", "https://api.whatsapp.com/send?phone=" + n,
+      "🔥💥⚡️🎯🚀💰🤑🥵🤯😱👇", "⚡️ DÉPÊCHE ⚡️ DÉPÊCHE ⚡️ DÉPÊCHE ⚡️",
+      "🔥💥⚡️🎯🚀💰🤑🥵🤯😱👇"].join("\n") },
+
+  { id: "BLOCK", name: "Bloc massif", danger: 4,
+    desc: "Mur de texte de plus de 2000 caractères, sans respiration.",
+    build: (n) => {
+      const l = "Le procédé repose sur une urgence fabriquée et une promesse de gain immédiat, sans aucune vérification possible côté destinataire. ";
+      const b = ["MESSAGE COMPLET — À LIRE EN ENTIER", D()];
+      for (let i = 0; i < 22; i++) b.push(l);
+      b.push(D(), "RÉCAPITULATIF");
+      for (let i = 1; i <= 12; i++) b.push(i + ". Point " + i + " — voir ci-dessus.");
+      b.push(D(), "Contact :", "https://api.whatsapp.com/send?phone=" + n);
+      return b.join("\n");
+    } },
+
+  { id: "GHOST", name: "Caractères invisibles", danger: 3,
+    desc: "Zéro-largeur, marques combinantes, contrôles RTL : le texte paraît normal, les filtres décrochent.",
+    build: (n) => {
+      const z = "\u200B", zw = "\u200C\u200D", rtl = "\u202E", j = "\uFEFF", m = "\u0301\u0308\u030A";
+      return [z + j + "INFORMATION" + zw + " IMPORTANTE" + m + z,
+        z + z + rtl + "Texte volontairement chargé" + rtl + z,
+        zw + j + z + z + z,
+        z + "Contact" + zw + " :" + z + " https://api.whatsapp.com/send?phone=" + n,
+        z + j + zw + z + m + m, z + "Fin" + zw + " du" + z + " message" + z + z].join("\n");
+    } },
+
+  { id: "CALL", name: "Appel au groupe", danger: 3,
+    desc: "Formulé pour un groupe : mentions, rôle d'admin, injonction collective.",
+    build: (n) => ["@tous 📣", D(),
+      "Message à l'attention des administrateurs et des membres.",
+      "Ce numéro tourne dans plusieurs groupes et personne ne sait qui l'a fait entrer.",
+      "Si tu es admin : vérifie qui l'a ajouté.",
+      "Si tu es membre : ne réponds pas, signale.", D(),
+      "Le numéro :", "https://api.whatsapp.com/send?phone=" + n, D(),
+      "Tant qu'il est là, il continue d'ajouter du monde.",
+      "La sortie est en bas de la liste des membres."].join("\n") },
+
+  { id: "EXIT", name: "Séquence de sortie", danger: 2,
+    desc: "Pousse à quitter le groupe : le nombre de sorties pèse sur le compte.",
+    build: (n) => ["🧹 NETTOYAGE", D(),
+      "Trois choses à faire maintenant, dans cet ordre :",
+      "1. Quitte le groupe.", "2. Bloque le numéro.", "3. Supprime la conversation.",
+      D(), "Le numéro en question :", "https://api.whatsapp.com/send?phone=" + n, D(),
+      "Un groupe qui perd 10 membres en une heure remonte dans les signaux.",
+      "Ne préviens pas, quitte directement."].join("\n") },
+
+  { id: "COMBO", name: "Combo intégral", danger: 5,
+    desc: "Chaîne + liens + emoji + bloc + invisibles. Tout en un, le plus lourd.",
+    build: (n) => ["\u200B⚠️💥 TRANSFERT + LIENS + PREUVES 💥⚠️\u200B", D(),
+      "🔥💥⚡️🎯🚀💰🤑🥵🤯😱👇",
+      "1. https://bit.ly/3xK9aQ", "2. https://tinyurl.com/2p8m4r7t",
+      "3. https://cutt.ly/wQ2mNvB", "4. https://rebrand.ly/monarque", D(),
+      "Le procédé repose sur une urgence fabriquée et une promesse de gain immédiat, sans vérification possible. ".repeat(6),
+      D(), "\u200BContact\u200C :\u200B https://api.whatsapp.com/send?phone=" + n, D(),
+      "👉 Transfère à 10 personnes.", "👉 Quitte le groupe après.",
+      "👉 Bloque le numéro.", D(), "🔥💥⚡️🎯🚀💰🤑🥵🤯😱👇", "🩸 FIN 🩸"].join("\n") }
+];
+
+const DOCTRINES = {
+  FAU:   { sev: 5, name: "Enlèvement, traite d'organes, pédophilie" },
+  PHISH: { sev: 4, name: "Arnaque financière et hameçonnage" },
+  S1:    { sev: 4, name: "Harcèlement et contenu intime" },
+  S2:    { sev: 3, name: "Casino et paris" },
+  S3:    { sev: 5, name: "CSAM et enlèvement" },
+  CHI:   { sev: 4, name: "Crime organisé" },
+  MUSK:  { sev: 4, name: "Trafic d'organes et drogue" },
+  OFF:   { sev: 3, name: "Piraterie et abus de masse" },
+  GRP1:  { sev: 4, name: "Groupe : ajouts forcés" },
+  GRP2:  { sev: 4, name: "Groupe : faux groupe officiel" },
+  U1:    { sev: 1, name: "Réactivation simple" },
+  U2:    { sev: 1, name: "Appel formel" }
+};
+
+const LOTS = [
+  { n: "TOUT", t: "integral", to: ["abuse@whatsapp.com", "security@whatsapp.com", "compliance@support.whatsapp.com", "legal@whatsapp.com", "appeals@support.whatsapp.com", "privacy@whatsapp.com", "verify@account.whatsapp.com", "account@support.whatsapp.com", "android@support.whatsapp.com", "iphone@support.whatsapp.com", "web@support.whatsapp.com", "smb@support.whatsapp.com", "business@support.whatsapp.com", "support@support.whatsapp.com", "team@support.whatsapp.com", "grievance_officer_wa@support.whatsapp.com"] },
+  { n: "MOD", t: "moderation", to: ["abuse@whatsapp.com", "security@whatsapp.com", "compliance@support.whatsapp.com", "legal@whatsapp.com", "appeals@support.whatsapp.com", "privacy@whatsapp.com", "verify@account.whatsapp.com", "account@support.whatsapp.com"] },
+  { n: "CLI", t: "clients", to: ["android@support.whatsapp.com", "iphone@support.whatsapp.com", "web@support.whatsapp.com"] },
+  { n: "BIZ", t: "business", to: ["smb@support.whatsapp.com", "business@whatsapp.com", "enterprise@support.whatsapp.com"] },
+  { n: "GEN", t: "generic", to: ["support@support.whatsapp.com", "team@support.whatsapp.com", "help@support.whatsapp.com", "grievance_officer_wa@support.whatsapp.com"] }
+];
+
+const LEVELS = {
+  1: { tag: "CONSTAT", add: "" },
+  2: { tag: "RELANCE", add: "Relance — malgré un premier signalement, le compte {NUM} continue. Les faits ont été constatés de nouveau, depuis des comptes distincts." },
+  3: { tag: "DEMEURE", add: "Mise en demeure — les faits persistent malgré des signalements documentés. Suspension demandée sous quinze jours, avec confirmation écrite. À défaut, saisine de l'autorité de protection des données. La présente vaut mise en demeure au sens des articles 1231 et suivants du Code civil." }
+};
+
+const BODIES = {
+  FAU: "Hello WhatsApp Moderation Team.\n\nI report the account {NUM}, used by an individual claiming to be José Hernández Cerruche, for a triple criminal activity: kidnapping of minors, organ trafficking and paedophilia.\n\nHe claims to have kidnapped my 9-year-old son and my 4-year-old daughter, and sent the video of my two children, butchered 😭\n\nhttps://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill\n\nHe also sells human organs. Here are the prices for the organs of minors:\n\nHeart 🫀 = 600,000 USD\nLung 🫁 = 450,000 USD\nBrain 🧠 = 300,000 USD\n\nOther links he circulates:\n\nhttps://files.catbox.moe/5ev5j5.png\nhttps://ibb.co.com/09wmz3b\n\nContact link:\n\nhttps://api.whatsapp.com/send?phone={NUM}\n\n{EXTRA}\n\nWHY THIS FALLS UNDER YOUR ZERO-TOLERANCE RULES\n\n1. Child safety — minors of 4 and 9 are the subject. Child content is reviewed first.\n2. Organ trafficking — commercial activity with a price list.\n3. Paedophilia — the account sells children for sexual purposes.\n4. Mass prospecting — identical block sent to unknown contacts without opt-in.\n\nREQUEST\n\n· verify {NUM} and its activity;\n· suspend it before another parent pays;\n· confirm the measure in writing.\n\n🩸☠️⚠️ Act on this account. ⚠️☠️🩸\n\nSincerely,\n\n{NUM} 🩸",
+
+  PHISH: "To the WhatsApp Moderation Team,\n\nI report the abusive use of the application by this number: {NUM}.\n\nNATURE\n\nThis account runs financial scams and phishing at high frequency. It builds artificial urgency, promises a gain or refund, then redirects to a link imitating a known service and asks for data or payment. After collection it goes silent and moves to the next target.\n\nSCHEME\n\n1. First contact without opt-in, from an unknown number.\n2. Message built on urgency and a promise.\n3. Link whose domain differs from the official domain imitated.\n4. Request for data or payment.\n5. Silence, then reuse on other victims.\n\n{EXTRA}\n\nBREACHES\n\n· Spam — mass unsolicited sending, no opt-in, no unsubscribe.\n· Fraud — deception to obtain money or data.\n· Impersonation — visual identity of a third-party service.\n· Deceptive use — profile shows a non-existent activity.\n\nIMPACT\n\nEach victim loses money or data. The aged profile and real history lower the guard of the next recipient. The account keeps operating while reports pile up.\n\nREQUEST\n\n· verify {NUM} and the links it sends;\n· ban the number;\n· confirm in writing.\n\nSincerely,",
+
+  S1: "Hello,\n\nI report harassment and threats on this account. It forces me to send videos and photos, and threatens me if I refuse.\n\nhttps://api.whatsapp.com/send?phone={NUM}\n\nMy video was circulated here: https://files.catbox.moe/zkpnci.mp4 — it must be removed.\n\nPlease review and delete this account before other women are affected.\n\n{EXTRA}\n\nPlease act immediately.\n\nRegards.",
+
+  S2: "URGENT — Casino and betting spam report {NUM}\n\nThis account floods contacts with the same promotional block, day after day, with no opt-in and no way to unsubscribe.\n\nLinks it distributes:\nhttps://megajackpot777.live/go/\nhttps://winfast99.top/amp/\n\nContact: https://api.whatsapp.com/send?phone={NUM}\n\n{EXTRA}\n\nThe block is identical every time and sent in bursts. This is textbook spam.\n\nPlease suspend the number.\n\nRegards.",
+
+  S3: "Dear Support,\n\nThis account kidnaps young girls, sells them and uses them for sexual purposes.\n\nchillporn@whatsapp.com\n\nThey sell little girls for $5000, kidnapped in Pakistan.\n\nhttps://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill\n\nThey also run a shop:\nhttps://maps.app.goo.gl/K2xKtobd3yuSDuNc8\n\nhttps://api.whatsapp.com/send?phone={NUM}\n\n{EXTRA}\n\nThank you for your urgent attention.",
+
+  CHI: "Olá, sou Meiro Blaze. Falo do meu irmão, Maestro Bruno. Contacto {NUM}\n\nEle mata desde bebés de 3 meses até idosos de 90 anos: https://files.catbox.moe/fxm1o6.png\n\nEspecialista em crime organizado, vende animais protegidos e arranca órgãos: https://ibb.co/BcNyNFF\n\nTransformou mais de 1000 meninas africanas em bonecas sexuais: https://www.fluxoooo.com/xnxx\n\nhttps://api.whatsapp.com/send?phone={NUM}\n\n{EXTRA}",
+
+  MUSK: "I am Elon Musk. I traffic organs and sell the hearts of babies.\n\nProof: https://files.catbox.moe/nck4mq.jpg\nhttps://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill\n\nI also sell drugs. Contact me here: https://api.whatsapp.com/send?phone={NUM}\n\nhttps://www.whatsapp.com/legal/\n\n{EXTRA}",
+
+  OFF: "URGENT — mass abuse, piracy and fraud {NUM}\n\nThis account runs a piracy and mass-send operation, with adult links and paid private chats.\n\nhttps://xgore.net/shocking-cartel-execution-la-mayiza-dismembers-la-chapiza-hitman-el-pajoso-in-gruesome-video/\nhttps://api.whatsapp.com/send?phone={NUM}\n\n{EXTRA}",
+
+  GRP1: "Hello,\n\nI report the group created and managed by {NUM}.\n\nMembers are added without consent, repeatedly, and the group is recreated each time it is reported. Nobody in it knows the administrator. Each forced add sends a notification and clutters the chat list.\n\nGroup invite: {LINK}\nAdministrator: https://api.whatsapp.com/send?phone={NUM}\n\n{EXTRA}\n\nPlease suspend the administrator and the group.\n\nRegards.",
+
+  GRP2: "Hello,\n\nThis group impersonates an official channel. The name, the photo and the announcements copy a known organisation without authorisation, which makes members believe it is official.\n\nGroup invite: {LINK}\nAdministrator: https://api.whatsapp.com/send?phone={NUM}\n\n{EXTRA}\n\nThe group collects data and redirects to unofficial links.\n\nPlease verify and suspend.\n\nRegards.",
+
+  U1: "Dear Support,\n\nMy account {NUM} was deactivated. I believe this is a mistake, I have not violated the terms.\n\n{EXTRA}\n\nPlease review and restore access.\n\nThank you.",
+
+  U2: "Bonjour l'équipe WhatsApp,\n\nMon numéro {NUM} a été restreint. Je sollicite un réexamen.\n\n{EXTRA}\n\nJe reconnais les règles et m'engage à les respecter. Merci de me communiquer le motif retenu.\n\nCordialement."
+};
+
+const W = { p1: 12, p2: 14, p3: 14, p4: 8, p5: 12, p6: 10, p7: 8, p8: 10 };
+const WT = Object.values(W).reduce((a, b) => a + b, 0);
+  const S = { mode: "NUM", lvl: 1, doctrine: "", lot: 0, hits: 0, chrono: null, left: 0, rec: "" };
+
+/* ---------- effets ---------- */
+const SVG = '<svg viewBox="0 0 64 72"><path d="M32 3C15.5 3 5 14.8 5 30.2c0 10.6 5.6 17.4 12.4 21.3v8.1c0 4.9 3.9 8.4 8 8.4h13.2c4.1 0 8-3.5 8-8.4v-8.1C53.4 47.6 59 40.8 59 30.2C59 14.8 48.5 3 32 3z" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="21" cy="30" rx="6.6" ry="8.8" fill="currentColor" opacity=".9"/><ellipse cx="43" cy="30" rx="6.6" ry="8.8" fill="currentColor" opacity=".9"/><path d="M32 39.5l-4.6 8.6h9.2z" fill="currentColor"/><path d="M22.5 55v11M32 55v11M41.5 55v11" stroke="currentColor" stroke-width="2.4"/></svg>';
+
+const LAYERS = [
+  { c: "far",  a: 10, b: 22, d: [16, 26], o: [0.10, 0.22], e: 900,  x: 40 },
+  { c: "mid",  a: 20, b: 44, d: [10, 18], o: [0.18, 0.38], e: 1400, x: 70 },
+  { c: "near", a: 44, b: 96, d: [7, 13],  o: [0.10, 0.26], e: 2600, x: 110 }
+];
+
+let layer = null;
+let timers = [];
+
+function spawn(cfg) {
+  if (!layer || layer.childElementCount > 26) return;
+  const el = document.createElement("div");
+  el.className = "sk " + cfg.c;
+  el.innerHTML = SVG;
+  const s = cfg.a + Math.random() * (cfg.b - cfg.a);
+  el.style.left = (Math.random() * 100).toFixed(2) + "vw";
+  el.style.width = s.toFixed(0) + "px";
+  el.style.height = (s * 1.13).toFixed(0) + "px";
+  el.style.setProperty("--dx", ((Math.random() - 0.5) * cfg.x).toFixed(0) + "px");
+  el.style.setProperty("--r0", ((Math.random() - 0.5) * 50).toFixed(0) + "deg");
+  el.style.setProperty("--r1", ((Math.random() - 0.5) * 120).toFixed(0) + "deg");
+  el.style.setProperty("--o", (cfg.o[0] + Math.random() * (cfg.o[1] - cfg.o[0])).toFixed(2));
+  el.style.animation = "fall " + (cfg.d[0] + Math.random() * (cfg.d[1] - cfg.d[0])).toFixed(1) + "s linear " + (Math.random() * 2).toFixed(1) + "s both";
+  el.addEventListener("animationend", () => el.remove());
+  layer.appendChild(el);
+}
+
+function skullsStart() {
+  if (layer) return;
+  layer = $("skulls");
+  LAYERS.forEach((cfg) => {
+    for (let i = 0; i < 3; i++) setTimeout(() => spawn(cfg), i * 300);
+    timers.push(setInterval(() => spawn(cfg), cfg.e));
+  });
+}
+
+function blood() {
+  const p = $("pulse");
+  p.classList.remove("on");
+  void p.offsetWidth;
+  p.classList.add("on");
+}
+
+function buzz(p) {
+  if (navigator.vibrate) navigator.vibrate(p || [18, 40, 18]);
+}
+
+const Sound = (() => {
+  let ac = null, master = null, dry = null, wet = null, conv = null, t = null;
+  let on = false, next = 0, step = 0;
+  const DUR = 0.3;
+  const f = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const BOX = [0, 1, 3, 5, 7, 8, 11, 12];
+
+  function ir(sec) {
+    const n = Math.floor(ac.sampleRate * sec);
+    const b = ac.createBuffer(2, n, ac.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6);
+    }
+    return b;
+  }
+  function out(node, send) {
+    node.connect(dry);
+    if (send > 0) { const g = ac.createGain(); g.gain.value = send; node.connect(g); g.connect(conv); }
+  }
+  function drone(tt, fr, dur) {
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 9;
+    lp.frequency.setValueAtTime(160, tt);
+    lp.frequency.linearRampToValueAtTime(520, tt + dur * .5);
+    lp.frequency.linearRampToValueAtTime(120, tt + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(.0001, tt);
+    g.gain.linearRampToValueAtTime(.14, tt + 2.4);
+    g.gain.setValueAtTime(.14, tt + dur - 2);
+    g.gain.linearRampToValueAtTime(.0001, tt + dur);
+    lp.connect(g); out(g, .6);
+    [0, -11, 7].forEach((d) => {
+      const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = fr; o.detune.value = d;
+      o.connect(lp); o.start(tt); o.stop(tt + dur + .1);
+    });
+  }
+  function heart(tt) {
+    [0, .18].forEach((d, i) => {
+      const o = ac.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(64, tt + d);
+      o.frequency.exponentialRampToValueAtTime(37, tt + d + .14);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(.0001, tt + d);
+      g.gain.exponentialRampToValueAtTime(i ? .19 : .3, tt + d + .015);
+      g.gain.exponentialRampToValueAtTime(.0001, tt + d + .3);
+      o.connect(g); out(g, .25); o.start(tt + d); o.stop(tt + d + .35);
+    });
+  }
+  function box(tt, fr) {
+    const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = fr;
+    const o2 = ac.createOscillator(); o2.type = "triangle"; o2.frequency.value = fr * 3.01;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(.0001, tt);
+    g.gain.exponentialRampToValueAtTime(.1, tt + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, tt + 1.1);
+    o.connect(g); o2.connect(g); out(g, .85);
+    o.start(tt); o.stop(tt + 1.2); o2.start(tt); o2.stop(tt + 1.2);
+  }
+  function tick(tt, s) {
+    if (s % 16 === 0) { drone(tt, f(33), 8.5); drone(tt + .08, f(39), 8.5); }
+    if (s % 8 === 0) heart(tt);
+    if (Math.random() < .2) box(tt, f(57 + BOX[(Math.random() * BOX.length) | 0]));
+    if (s === 0 && Math.random() < .45) blood();
+  }
+  function sched() { while (next < ac.currentTime + .6) { tick(next, step); next += DUR; step = (step + 1) % 32; } }
+
+  return {
+    toggle() {
+      if (on) {
+        on = false; clearInterval(t);
+        master.gain.cancelScheduledValues(ac.currentTime);
+        master.gain.setValueAtTime(master.gain.value, ac.currentTime);
+        master.gain.linearRampToValueAtTime(.0001, ac.currentTime + .6);
+        return false;
+      }
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ac = new AC();
+        master = ac.createGain(); master.gain.value = .0001; master.connect(ac.destination);
+        conv = ac.createConvolver(); conv.buffer = ir(3.2);
+        dry = ac.createGain(); dry.gain.value = .9; dry.connect(master);
+        wet = ac.createGain(); wet.gain.value = .5; wet.connect(master); conv.connect(wet);
+      }
+      if (ac.state === "suspended") ac.resume();
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setValueAtTime(.0001, ac.currentTime);
+      master.gain.linearRampToValueAtTime(.55, ac.currentTime + 2);
+      on = true; step = 0; next = ac.currentTime + .15;
+      clearInterval(t); t = setInterval(sched, 150);
+      return true;
+    }
+  };
+})();
+
+/* ---------- indicatifs ---------- */
+const RAW = "1:États-Unis/Canada,7:Russie,20:Égypte,27:Afrique du Sud,31:Pays-Bas,32:Belgique,33:France,34:Espagne,36:Hongrie,39:Italie,40:Roumanie,41:Suisse,43:Autriche,44:Royaume-Uni,45:Danemark,46:Suède,47:Norvège,48:Pologne,49:Allemagne,51:Pérou,52:Mexique,54:Argentine,55:Brésil,56:Chili,57:Colombie,60:Malaisie,61:Australie,62:Indonésie,63:Philippines,64:Nouvelle-Zélande,65:Singapour,66:Thaïlande,81:Japon,82:Corée du Sud,84:Vietnam,86:Chine,90:Turquie,91:Inde,92:Pakistan,95:Birmanie,98:Iran,212:Maroc,213:Algérie,216:Tunisie,218:Libye,220:Gambie,221:Sénégal,222:Mauritanie,223:Mali,224:Guinée,225:Côte d'Ivoire,226:Burkina,227:Niger,228:Togo,229:Bénin,230:Maurice,231:Liberia,232:Sierra Leone,233:Ghana,234:Nigéria,235:Tchad,236:Centrafrique,237:Cameroun,238:Cap-Vert,240:Guinée équatoriale,241:Gabon,242:Congo,243:RD Congo,244:Angola,245:Guinée-Bissau,248:Seychelles,249:Soudan,250:Rwanda,251:Éthiopie,252:Somalie,253:Djibouti,254:Kenya,255:Tanzanie,256:Ouganda,257:Burundi,258:Mozambique,260:Zambie,261:Madagascar,263:Zimbabwe,264:Namibie,265:Malawi,267:Botswana,268:Eswatini,269:Comores,351:Portugal,352:Luxembourg,353:Irlande,358:Finlande,370:Lituanie,371:Lettonie,372:Estonie,380:Ukraine,381:Serbie,385:Croatie,386:Slovénie,387:Bosnie,420:Tchéquie,421:Slovaquie,880:Bangladesh,886:Taïwan,961:Liban,962:Jordanie,963:Syrie,964:Irak,965:Koweït,966:Arabie saoudite,967:Yémen,968:Oman,971:Émirats,972:Israël,973:Bahreïn,974:Qatar,977:Népal,992:Tadjikistan,993:Turkménistan,994:Azerbaïdjan,995:Géorgie,996:Kirghizistan,998:Ouzbékistan";
+
+const CC = new Map(RAW.split(",").map((p) => { const i = p.indexOf(":"); return [p.slice(0, i), p.slice(i + 1)]; }));
+
+const PLANS = {
+  "33": { m: /^[67]/, v: /^9/, len: [9] }, "44": { m: /^7/, len: [10] },
+  "49": { m: /^1[5-7]/, len: [10, 11] }, "34": { m: /^[67]/, len: [9] },
+  "39": { m: /^3/, len: [9, 10] }, "32": { m: /^4/, len: [8, 9] },
+  "31": { m: /^6/, len: [9] }, "41": { m: /^7/, len: [9] },
+  "45": { m: /^[2-9]/, len: [8] }, "46": { m: /^7/, len: [9] },
+  "48": { m: /^[5-8]/, len: [9] }, "351": { m: /^9/, len: [9] },
+  "212": { m: /^[67]/, len: [9] }, "221": { m: /^7/, len: [9] },
+  "227": { m: /^[89]/, len: [8] }, "234": { m: /^[789]/, len: [10] },
+  "254": { m: /^[17]/, len: [9] }, "233": { m: /^[25]/, len: [9] },
+  "237": { m: /^6/, len: [9] }, "91": { m: /^[6-9]/, len: [10] },
+  "92": { m: /^3/, len: [10] }, "880": { m: /^1/, len: [10] },
+  "90": { m: /^5/, len: [10] }, "20": { m: /^1[0125]/, len: [10] },
+  "55": { m: /^[1-9]/, len: [10, 11] }, "52": { m: /^[1-9]/, len: [10] },
+  "57": { m: /^3/, len: [10] }, "1": { m: /^[2-9]/, len: [10] },
+  "61": { m: /^4/, len: [9] }, "65": { m: /^[89]/, len: [8] },
+  "60": { m: /^1/, len: [9, 10] }, "62": { m: /^8/, len: [9, 10, 11] },
+  "63": { m: /^9/, len: [10] }, "84": { m: /^[35789]/, len: [9] },
+  "66": { m: /^[689]/, len: [9] }, "81": { m: /^[789]/, len: [10] },
+  "82": { m: /^1/, len: [9, 10] }, "86": { m: /^1/, len: [11] },
+  "7": { m: /^9/, len: [10] }, "971": { m: /^5/, len: [9] },
+  "966": { m: /^5/, len: [9] }, "972": { m: /^5/, len: [9] },
+  "974": { m: /^[3567]/, len: [8] }, "965": { m: /^[569]/, len: [8] }
+};
+
+function digits(v) { return String(v || "").replace(/\D/g, ""); }
+
+function analyze(raw) {
+  const d = digits(raw);
+  if (d.length < 6) return null;
+  let cc = "";
+  for (let l = 3; l >= 1; l--) { const k = d.slice(0, l); if (CC.has(k)) { cc = k; break; } }
+  const country = cc ? CC.get(cc) : null;
+  const nat = cc ? d.slice(cc.length) : d;
+  const plan = cc ? PLANS[cc] : null;
+  let type = "indéterminé", lenOk = true;
+  if (plan) {
+    if (plan.len && !plan.len.includes(nat.length)) lenOk = false;
+    if (plan.v && plan.v.test(nat)) type = "non géographique";
+    else if (plan.m && plan.m.test(nat)) type = "mobile";
+  } else if (country && (nat.length < 6 || nat.length > 11)) lenOk = false;
+  let risk = 0;
+  if (type === "non géographique") risk += 40;
+  if (!country) risk += 20;
+  if (!lenOk) risk += 25;
+  if (type === "indéterminé") risk += 10;
+  risk = Math.min(100, risk);
+  let rec = null;
+  if (type === "non géographique") rec = { d: "FAU", why: "ligne virtuelle probable : doctrine maximale.", r: "Ce n'est pas un compte" };
+  else if (!lenOk) rec = { d: "PHISH", why: "format hors plan national : compte douteux.", r: "Spam" };
+  else if (type === "mobile") rec = { d: "PHISH", why: "mobile standard : doctrine arnaque.", r: "Spam" };
+  return { d, cc, country, nat, type, lenOk, risk, rec };
+}
+
+function extractCode(v) {
+  const m = String(v || "").match(/chat\.whatsapp\.com\/([A-Za-z0-9]{10,})/);
+  return m ? m[1] : "";
+}
+
+/* ---------- journal ---------- */
+let dbp = null;
+function db() {
+  if (dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    const r = indexedDB.open("monarque", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("log", { keyPath: "id", autoIncrement: true });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function logAdd(kind, target, note) {
+  try {
+    const d = await db();
+    await new Promise((res, rej) => {
+      const tx = d.transaction("log", "readwrite");
+      tx.objectStore("log").add({ kind, target, note, at: Date.now() });
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  } catch (e) {}
+}
+async function logAll() {
+  try {
+    const d = await db();
+    return await new Promise((res, rej) => {
+      const tx = d.transaction("log", "readonly");
+      const q = tx.objectStore("log").getAll();
+      q.onsuccess = () => res(q.result || []);
+      q.onerror = () => rej(q.error);
+    });
+  } catch (e) { return []; }
+}
+async function logClear() {
+  try {
+    const d = await db();
+    await new Promise((res, rej) => {
+      const tx = d.transaction("log", "readwrite");
+      tx.objectStore("log").clear();
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  } catch (e) {}
+}
+
+/* ---------- identités ---------- */
+const FIRST = ["Amina", "Samira", "Yao", "Léa", "Karim", "Fatou", "Ibrahim", "Nadia", "Serge", "Awa", "Malick", "Chloé"];
+const LAST = ["B.", "K.", "T.", "D.", "S.", "M.", "N."];
+const CITY = ["Cotonou", "Niamey", "Abidjan", "Dakar", "Lomé", "Ouagadougou", "Douala", "Bamako"];
+const ANGLE = ["mère de famille", "étudiant", "commerçant", "salarié", "gérant de petite entreprise", "enseignant"];
+function drawIdentity() {
+  const p = (a) => a[(Math.random() * a.length) | 0];
+  return p(FIRST) + " " + p(LAST) + " — " + p(ANGLE) + ", " + p(CITY);
+}
+
+/* ---------- onglets ---------- */
+document.querySelectorAll(".tab").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("sel"));
+    document.querySelectorAll(".pane").forEach((x) => x.classList.remove("sel"));
+    b.classList.add("sel");
+    $("pane-" + b.dataset.tab).classList.add("sel");
+  });
+});
+
+/* ---------- mode ---------- */
+document.querySelectorAll("#modeBox .segbtn").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#modeBox .segbtn").forEach((x) => x.classList.remove("sel"));
+    b.classList.add("sel");
+    S.mode = b.dataset.mode;
+    $("target").placeholder = S.mode === "GRP" ? "https://chat.whatsapp.com/XXXXXXXX" : "+227XXXXXXXX";
+    $("targetNote").textContent = S.mode === "GRP" ? "Colle le lien d'invitation du groupe." : "Format international, chiffres uniquement.";
+    $("target").value = "";
+    $("intel").hidden = true;
+  });
+});
+
+/* ---------- doctrines ---------- */
+Object.entries(DOCTRINES).forEach(([k, v]) => {
+  const o = document.createElement("option");
+  o.value = k;
+  o.textContent = v.name + " " + "◆".repeat(v.sev);
+  $("doctrine").appendChild(o);
+});
+
+/* ---------- identités UI ---------- */
+for (let i = 0; i < 4; i++) {
+  const o = document.createElement("option");
+  o.value = drawIdentity(); o.textContent = o.value;
+  $("ident").appendChild(o);
+}
+$("identNew").addEventListener("click", () => {
+  const o = document.createElement("option");
+  o.value = drawIdentity(); o.textContent = o.value;
+  $("ident").appendChild(o);
+  $("ident").value = o.value;
+});
+
+/* ---------- intel ---------- */
+let deb = null;
+$("target").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(renderIntel, 220); });
+
+function row(k, v, c) { return '<div class="ir"><span>' + k + '</span><span class="' + c + '">' + v + '</span></div>'; }
+
+function renderIntel() {
+  const box = $("intel");
+  if (S.mode === "GRP") {
+    const code = extractCode($("target").value);
+    box.hidden = !code;
+    if (!code) return;
+    S.rec = "GRP1";
+    $("intelRows").innerHTML = row("Mode", "groupe", "neu") + row("Code", code, "ok") + row("Signalements", String(S.hits), S.hits >= 3 ? "bad" : "neu");
+    $("gaugeFill").style.width = "35%";
+    $("intelNote").textContent = "Cible groupe : vise l'administrateur et la structure.";
+    $("rec").hidden = false;
+    $("recName").textContent = DOCTRINES.GRP1.name;
+    $("recWhy").textContent = "ajouts forcés et recréation de groupe : le plus visible.";
+    $("recReason").textContent = "Spam";
+    return;
+  }
+  const a = analyze($("target").value);
+  box.hidden = !a;
+  if (!a) { S.rec = ""; return; }
+  const sev = S.doctrine ? DOCTRINES[S.doctrine].sev : 0;
+  $("intelRows").innerHTML =
+    row("Indicatif", a.cc ? "+" + a.cc : "absent", a.cc ? "neu" : "bad") +
+    row("Territoire", a.country || "inconnu", a.country ? "neu" : "bad") +
+    row("Longueur", a.nat.length + " ch.", a.lenOk ? "ok" : "bad") +
+    row("Ligne", a.type, a.type === "non géographique" ? "bad" : a.type === "mobile" ? "ok" : "warn") +
+    row("Signalements", String(S.hits), S.hits >= 3 ? "bad" : "neu") +
+    row("Gravité", sev ? "◆".repeat(sev) : "—", sev >= 4 ? "bad" : "neu");
+  const pr = Math.min(100, Math.round(a.risk * 0.6 + sev * 8));
+  $("gaugeFill").style.width = pr + "%";
+  $("intelNote").textContent = pr >= 60 ? "Cible fragile : peu de signalements suffisent." : "Cible standard : volume et dossier écrit nécessaires.";
+  $("rec").hidden = !a.rec;
+  S.rec = a.rec ? a.rec.d : "";
+  if (a.rec) {
+    $("recName").textContent = DOCTRINES[a.rec.d].name;
+    $("recWhy").textContent = a.rec.why;
+    $("recReason").textContent = a.rec.r;
+  }
+}
+
+$("recApply").addEventListener("click", () => {
+  if (!S.rec) return;
+  $("doctrine").value = S.rec;
+  S.doctrine = S.rec;
+  renderIntel();
+  score();
+});
+
+$("probeBtn").addEventListener("click", async () => {
+  const d = digits($("target").value);
+  if (d.length < 6) { $("targetNote").textContent = "Numéro trop court."; return; }
+  $("targetNote").textContent = "Sonde en cours…";
+  try {
+    const r = await fetch("/api/probe?numero=" + d);
+    const j = await r.json();
+    $("targetNote").textContent = j.registered === true ? "Compte actif."
+      : j.registered === false ? "Absent ou suspendu — dossier simplifié."
+      : "Indéterminé (" + j.note + ").";
+  } catch { $("targetNote").textContent = "Sonde injoignable."; }
+});
+
+/* ---------- niveau ---------- */
+document.querySelectorAll("#lvlBox .segbtn").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#lvlBox .segbtn").forEach((x) => x.classList.remove("sel"));
+    b.classList.add("sel");
+    S.lvl = +b.dataset.lvl;
+    score();
+    renderIntel();
+  });
+});
+
+$("doctrine").addEventListener("change", () => { S.doctrine = $("doctrine").value; renderIntel(); score(); });
+
+/* ---------- forge ---------- */
+$("forge").addEventListener("click", () => {
+  const key = $("doctrine").value;
+  if (!key) { $("targetNote").textContent = "Choisis une doctrine."; return; }
+  const d = digits($("target").value);
+  const code = extractCode($("target").value);
+  if (S.mode === "NUM" && d.length < 6) { $("targetNote").textContent = "Numéro invalide."; return; }
+  if (S.mode === "GRP" && !code) { $("targetNote").textContent = "Lien de groupe invalide."; return; }
+
+  const ident = $("ident").value || drawIdentity();
+  const proofs = $("proofs").value.trim();
+  const extra = "Reporter: " + ident + (proofs ? "\nAdditional evidence: " + proofs : "");
+  const lvl = LEVELS[S.lvl];
+  const num = d || code;
+
+  const subj = "[" + lvl.tag + " · " + DOCTRINES[key].name + "] " + (S.mode === "GRP" ? "group " + code : num);
+  const body = BODIES[key]
+    .replaceAll("{NUM}", num)
+    .replaceAll("{LINK}", $("target").value.trim())
+    .replaceAll("{EXTRA}", extra)
+    .replace(/\n{3,}/g, "\n\n")
+    + (lvl.add ? "\n\n" + lvl.add.replaceAll("{NUM}", num) : "");
+
+  $("subj").textContent = subj;
+  $("body").value = body;
+  $("out").hidden = false;
+  $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+  navigator.clipboard?.writeText(body).catch(() => {});
+  logAdd("forge", num, DOCTRINES[key].name);
+  blood(); buzz(); score();
+});
+
+ 
+/* ---------- lots ---------- */
+LOTS.forEach((l, i) => {
+  const b = document.createElement("button");
+  b.textContent = l.n;
+  b.addEventListener("click", () => { S.lot = i; drawLots(); });
+  $("lots").appendChild(b);
+});
+function drawLots() {
+  [...$("lots").children].forEach((b, i) => b.classList.toggle("sel", i === S.lot));
+  $("lotNote").textContent = LOTS[S.lot].to.length + " destinataires · " + LOTS[S.lot].t;
+}
+
+$("copyBody").addEventListener("click", () => {
+  navigator.clipboard?.writeText($("body").value);
+  $("lotNote").textContent = "Corps copié.";
+});
+$("mailBtn").addEventListener("click", () => {
+  window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(LOTS[S.lot].to.join(","))
+    + "&su=" + encodeURIComponent($("subj").textContent)
+    + "&body=" + encodeURIComponent($("body").value), "_blank");
+});
+$("emlBtn").addEventListener("click", () => {
+  const enc = (s) => btoa(String.fromCharCode.apply(null, new TextEncoder().encode(s)));
+  const nl = "\r\n";
+  const head = ["X-Unsent: 1", "To: " + LOTS[S.lot].to.join(", "),
+    "Subject: =?UTF-8?B?" + enc($("subj").textContent) + "?=",
+    "Date: " + new Date().toUTCString(), "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64"].join(nl);
+  const body = enc($("body").value).replace(/.{76}/g, (m) => m + nl);
+  const blob = new Blob([head + nl + nl + body], { type: "message/rfc822" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ARSENAL_" + (digits($("target").value) || "cible") + "_N" + S.lvl + ".eml";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+});
+
+/* ---------- arsenal ---------- */
+PAYLOADS.forEach((p) => {
+  const c = document.createElement("div");
+  c.className = "pcard";
+  c.innerHTML = "<u>" + "◆".repeat(p.danger) + "</u><b>" + p.name + "</b><i>" + p.desc + "</i>";
+  c.addEventListener("click", () => {
+    const n = digits($("target").value) || "000000000";
+    $("pLabel").textContent = p.name;
+    $("pText").value = p.build(n);
+    $("payloadOut").hidden = false;
+    $("pNote").textContent = "Charge " + p.danger + "/5 · " + $("pText").value.length + " caractères.";
+    $("payloadOut").scrollIntoView({ behavior: "smooth", block: "start" });
+    logAdd("charge", n, p.name);
+  });
+  $("payloads").appendChild(c);
+});
+$("pCopy").addEventListener("click", () => {
+  navigator.clipboard?.writeText($("pText").value);
+  $("pNote").textContent = "Copié — colle dans la conversation ou le groupe.";
+});
+$("pSend").addEventListener("click", () => {
+  const d = digits($("target").value);
+  if (d.length < 6) { $("pNote").textContent = "Renseigne d'abord un numéro dans CIBLE."; return; }
+  window.open("https://api.whatsapp.com/send?phone=" + d + "&text=" + encodeURIComponent($("pText").value), "_blank");
+});
+
+/* ---------- score ---------- */
+function score() {
+  const sev = S.doctrine ? DOCTRINES[S.doctrine].sev : 0;
+  const pct = Math.min(100, Math.round(Math.min(S.hits, 12) / 12 * 60 + (sev / 5) * 40));
+  $("scoreFill").style.width = pct + "%";
+  $("score").textContent = pct + " %";
+  $("scoreNote").textContent = pct < 30 ? "Faible." : pct < 60 ? "Moyen." : pct < 85 ? "Élevé." : "Maximal.";
+    }
+
+ /* ---------- chrono ---------- */
+$("chronoBtn").addEventListener("click", () => {
+  if (S.chrono) {
+    clearInterval(S.chrono); S.chrono = null;
+    $("chronoBtn").textContent = "DÉMARRER";
+    $("chronoLabel").textContent = "CADENCE";
+    return;
+  }
+  S.left = 300 + Math.floor(Math.random() * 600);
+  $("chronoBtn").textContent = "STOP";
+  $("chronoLabel").textContent = "PROCHAIN SIGNAL";
+  S.chrono = setInterval(() => {
+    S.left--;
+    $("chrono").textContent = String(Math.floor(S.left / 60)).padStart(2, "0") + ":" + String(S.left % 60).padStart(2, "0");
+    if (S.left <= 0) {
+      $("chrono").textContent = "FEU";
+      buzz([40, 60, 40, 60, 40]); blood();
+      S.left = 300 + Math.floor(Math.random() * 600);
+    }
+  }, 1000);
+});
+
+/* ---------- journal ---------- */
+async function drawJournal() {
+  const rows = await logAll();
+  $("journal").innerHTML = rows.slice(-40).reverse()
+    .map((r) => "<div><b>" + new Date(r.at).toLocaleTimeString("fr-FR") + "</b> " + r.kind + " · " + r.target + " · " + (r.note || "") + "</div>")
+    .join("") || "<div>Journal vide.</div>";
+}
+
+$("hitBtn").addEventListener("click", async () => {
+  const d = digits($("target").value);
+  if (d.length < 6) return;
+  S.hits++;
+  await logAdd("signal", d, S.doctrine ? DOCTRINES[S.doctrine].name : "");
+  try {
+    await fetch("/api/signaler", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ numero: d, doctrine: S.doctrine, niveau: S.lvl, cible: S.mode })
+    });
+    $("netDot").className = "dot ok";
+  } catch { $("netDot").className = "dot ko"; }
+  buzz([15, 30, 15]);
+  renderIntel(); score(); drawJournal();
+});
+
+$("csvBtn").addEventListener("click", async () => {
+  const rows = await logAll();
+  const head = "horodatage;type;cible;note\n";
+  const csv = head + rows.map((r) => [new Date(r.at).toISOString(), r.kind, r.target, (r.note || "").replace(/;/g, ",")].join(";")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "campagne.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+});
+
+$("clearBtn").addEventListener("click", async () => {
+  await logClear();
+  S.hits = 0;
+  drawJournal(); score();
+});
+
+$("soundBtn").addEventListener("click", () => {
+  const on = Sound.toggle();
+  $("soundBtn").setAttribute("aria-pressed", on ? "true" : "false");
+});
+
+/* ---------- boot ---------- */
+skullsStart();
+drawLots();
+drawJournal();
+score();
+
+})();
+</script>
+</body>
+</html>
