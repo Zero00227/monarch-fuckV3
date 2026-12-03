@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#05040a">
-<title>MONARCH — FUCKV3</title>
+<title>MONARQUE — ARSENAL</title>
 <style>
 :root{
   --bg:#05040a;--panel:#0a0812;--panel2:#100c1a;--line:#241a38;
@@ -108,6 +108,12 @@ select{appearance:none;cursor:pointer;
   color:var(--dim);font:inherit;font-size:9px;font-weight:800;cursor:pointer}
 .lots button.sel{background:rgba(34,224,255,.14);border-color:var(--cy);color:#fff}
 
+.sw{display:flex;align-items:center;gap:9px;margin-top:10px;cursor:pointer;font-size:10px;color:var(--dim);letter-spacing:.5px}
+.sw input{appearance:none;width:34px;height:19px;flex:0 0 34px;margin:0;background:#150f24;border:1px solid var(--line);border-radius:20px;position:relative;cursor:pointer;transition:.2s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#4a3d6b;transition:.2s}
+.sw input:checked{background:rgba(34,224,255,.25);border-color:var(--cy)}
+.sw input:checked::after{left:17px;background:var(--cy);box-shadow:0 0 8px var(--cy)}
+
 .pcard{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:9px;background:#08060f;cursor:pointer;transition:.2s}
 .pcard:hover{border-color:var(--cy);transform:translateX(2px)}
 .pcard b{display:block;font-size:12px;color:#fff;letter-spacing:1px}
@@ -123,22 +129,19 @@ select{appearance:none;cursor:pointer;
 .journal{margin-top:12px;max-height:260px;overflow-y:auto;font-size:10px;line-height:1.7;color:var(--dim)}
 .journal div{border-bottom:1px solid #17102a;padding:5px 0}
 .journal b{color:var(--cy)}
+
 .foot{text-align:center;font-size:9px;color:#3d3358;padding:18px;letter-spacing:1px}
 @media (prefers-reduced-motion:reduce){#skulls{display:none}}
-.sw{display:flex;align-items:center;gap:9px;margin-top:10px;cursor:pointer;font-size:10px;color:var(--dim);letter-spacing:.5px}
-.sw input{appearance:none;width:34px;height:19px;flex:0 0 34px;margin:0;background:#150f24;border:1px solid var(--line);border-radius:20px;position:relative;cursor:pointer;transition:.2s}
-.sw input::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#4a3d6b;transition:.2s}
-.sw input:checked{background:rgba(34,224,255,.25);border-color:var(--cy)}
-.sw input:checked::after{left:17px;background:var(--cy);box-shadow:0 0 8px var(--cy)}
 </style>
 </head>
+  
 <body>
 
 <div id="skulls" aria-hidden="true"></div>
 <div id="pulse" aria-hidden="true"></div>
 
 <header class="bar">
-  <div class="brand">MONARCH<span>BANV3</span></div>
+  <div class="brand">MONARQUE<span>ARSENAL</span></div>
   <div class="hud">
     <span class="dot" id="netDot"></span>
     <button id="soundBtn" class="hudbtn" aria-pressed="false">SON</button>
@@ -147,7 +150,7 @@ select{appearance:none;cursor:pointer;
 
 <nav class="tabs">
   <button class="tab sel" data-tab="cible">CIBLE</button>
-  <button class="tab" data-tab="ban">BAN</button>
+  <button class="tab" data-tab="arsenal">ARSENAL</button>
   <button class="tab" data-tab="campagne">CAMPAGNE</button>
 </nav>
 
@@ -205,15 +208,15 @@ select{appearance:none;cursor:pointer;
     <div class="subj" id="subj"></div>
     <label>Corps</label>
     <textarea id="body" rows="12" spellcheck="false"></textarea>
-<div class="inline">
+    <div class="inline">
       <button class="ghost" id="copyBody">COPIER</button>
       <button class="ghost" id="mailApp">APP</button>
       <button class="ghost" id="mailWeb">WEB</button>
       <button class="ghost" id="emlBtn">.EML</button>
-</div>
+    </div>
     <label class="sw">
       <input type="checkbox" id="autoMail" checked>
-      <span>Ouvrir Gmail automatiquement, destinataires et texte prêts</span>
+      <span>Ouvrir l'application Gmail automatiquement, tout prêt à l'envoi</span>
     </label>
     <div class="lots" id="lots"></div>
     <p class="note" id="lotNote"></p>
@@ -262,7 +265,7 @@ select{appearance:none;cursor:pointer;
 
 </main>
 
-<footer class="foot">Monarch Banv3 · aucune donnée ne quitte l'appareil hors compteurs</footer>
+<footer class="foot">Monarque Arsenal · aucune donnée ne quitte l'appareil hors compteurs</footer>
 <script>
 "use strict";
 (function () {
@@ -417,7 +420,6 @@ const W = { p1: 12, p2: 14, p3: 14, p4: 8, p5: 12, p6: 10, p7: 8, p8: 10 };
 const WT = Object.values(W).reduce((a, b) => a + b, 0);
   const S = { mode: "NUM", lvl: 1, doctrine: "", lot: 1, hits: 0, chrono: null, left: 0, rec: "" };
 
-/* ---------- effets ---------- */
 const SVG = '<svg viewBox="0 0 64 72"><path d="M32 3C15.5 3 5 14.8 5 30.2c0 10.6 5.6 17.4 12.4 21.3v8.1c0 4.9 3.9 8.4 8 8.4h13.2c4.1 0 8-3.5 8-8.4v-8.1C53.4 47.6 59 40.8 59 30.2C59 14.8 48.5 3 32 3z" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="21" cy="30" rx="6.6" ry="8.8" fill="currentColor" opacity=".9"/><ellipse cx="43" cy="30" rx="6.6" ry="8.8" fill="currentColor" opacity=".9"/><path d="M32 39.5l-4.6 8.6h9.2z" fill="currentColor"/><path d="M22.5 55v11M32 55v11M41.5 55v11" stroke="currentColor" stroke-width="2.4"/></svg>';
 
 const LAYERS = [
@@ -561,7 +563,6 @@ const Sound = (() => {
   };
 })();
 
-/* ---------- indicatifs ---------- */
 const RAW = "1:États-Unis/Canada,7:Russie,20:Égypte,27:Afrique du Sud,31:Pays-Bas,32:Belgique,33:France,34:Espagne,36:Hongrie,39:Italie,40:Roumanie,41:Suisse,43:Autriche,44:Royaume-Uni,45:Danemark,46:Suède,47:Norvège,48:Pologne,49:Allemagne,51:Pérou,52:Mexique,54:Argentine,55:Brésil,56:Chili,57:Colombie,60:Malaisie,61:Australie,62:Indonésie,63:Philippines,64:Nouvelle-Zélande,65:Singapour,66:Thaïlande,81:Japon,82:Corée du Sud,84:Vietnam,86:Chine,90:Turquie,91:Inde,92:Pakistan,95:Birmanie,98:Iran,212:Maroc,213:Algérie,216:Tunisie,218:Libye,220:Gambie,221:Sénégal,222:Mauritanie,223:Mali,224:Guinée,225:Côte d'Ivoire,226:Burkina,227:Niger,228:Togo,229:Bénin,230:Maurice,231:Liberia,232:Sierra Leone,233:Ghana,234:Nigéria,235:Tchad,236:Centrafrique,237:Cameroun,238:Cap-Vert,240:Guinée équatoriale,241:Gabon,242:Congo,243:RD Congo,244:Angola,245:Guinée-Bissau,248:Seychelles,249:Soudan,250:Rwanda,251:Éthiopie,252:Somalie,253:Djibouti,254:Kenya,255:Tanzanie,256:Ouganda,257:Burundi,258:Mozambique,260:Zambie,261:Madagascar,263:Zimbabwe,264:Namibie,265:Malawi,267:Botswana,268:Eswatini,269:Comores,351:Portugal,352:Luxembourg,353:Irlande,358:Finlande,370:Lituanie,371:Lettonie,372:Estonie,380:Ukraine,381:Serbie,385:Croatie,386:Slovénie,387:Bosnie,420:Tchéquie,421:Slovaquie,880:Bangladesh,886:Taïwan,961:Liban,962:Jordanie,963:Syrie,964:Irak,965:Koweït,966:Arabie saoudite,967:Yémen,968:Oman,971:Émirats,972:Israël,973:Bahreïn,974:Qatar,977:Népal,992:Tadjikistan,993:Turkménistan,994:Azerbaïdjan,995:Géorgie,996:Kirghizistan,998:Ouzbékistan";
 
 const CC = new Map(RAW.split(",").map((p) => { const i = p.indexOf(":"); return [p.slice(0, i), p.slice(i + 1)]; }));
@@ -625,7 +626,6 @@ function extractCode(v) {
   return m ? m[1] : "";
 }
 
-/* ---------- journal ---------- */
 let dbp = null;
 function db() {
   if (dbp) return dbp;
@@ -669,7 +669,6 @@ async function logClear() {
   } catch (e) {}
 }
 
-/* ---------- identités ---------- */
 const FIRST = ["Amina", "Samira", "Yao", "Léa", "Karim", "Fatou", "Ibrahim", "Nadia", "Serge", "Awa", "Malick", "Chloé"];
 const LAST = ["B.", "K.", "T.", "D.", "S.", "M.", "N."];
 const CITY = ["Cotonou", "Niamey", "Abidjan", "Dakar", "Lomé", "Ouagadougou", "Douala", "Bamako"];
@@ -677,10 +676,8 @@ const ANGLE = ["mère de famille", "étudiant", "commerçant", "salarié", "gér
 function drawIdentity() {
   const p = (a) => a[(Math.random() * a.length) | 0];
   return p(FIRST) + " " + p(LAST) + " — " + p(ANGLE) + ", " + p(CITY);
-}
-
-/* ---------- onglets ---------- */
-document.querySelectorAll(".tab").forEach((b) => {
+                                           }
+  document.querySelectorAll(".tab").forEach((b) => {
   b.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((x) => x.classList.remove("sel"));
     document.querySelectorAll(".pane").forEach((x) => x.classList.remove("sel"));
@@ -689,7 +686,6 @@ document.querySelectorAll(".tab").forEach((b) => {
   });
 });
 
-/* ---------- mode ---------- */
 document.querySelectorAll("#modeBox .segbtn").forEach((b) => {
   b.addEventListener("click", () => {
     document.querySelectorAll("#modeBox .segbtn").forEach((x) => x.classList.remove("sel"));
@@ -702,7 +698,6 @@ document.querySelectorAll("#modeBox .segbtn").forEach((b) => {
   });
 });
 
-/* ---------- doctrines ---------- */
 Object.entries(DOCTRINES).forEach(([k, v]) => {
   const o = document.createElement("option");
   o.value = k;
@@ -710,7 +705,6 @@ Object.entries(DOCTRINES).forEach(([k, v]) => {
   $("doctrine").appendChild(o);
 });
 
-/* ---------- identités UI ---------- */
 for (let i = 0; i < 4; i++) {
   const o = document.createElement("option");
   o.value = drawIdentity(); o.textContent = o.value;
@@ -723,7 +717,6 @@ $("identNew").addEventListener("click", () => {
   $("ident").value = o.value;
 });
 
-/* ---------- intel ---------- */
 let deb = null;
 $("target").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(renderIntel, 220); });
 
@@ -789,7 +782,6 @@ $("probeBtn").addEventListener("click", async () => {
   } catch { $("targetNote").textContent = "Sonde injoignable."; }
 });
 
-/* ---------- niveau ---------- */
 document.querySelectorAll("#lvlBox .segbtn").forEach((b) => {
   b.addEventListener("click", () => {
     document.querySelectorAll("#lvlBox .segbtn").forEach((x) => x.classList.remove("sel"));
@@ -802,7 +794,6 @@ document.querySelectorAll("#lvlBox .segbtn").forEach((b) => {
 
 $("doctrine").addEventListener("change", () => { S.doctrine = $("doctrine").value; renderIntel(); score(); });
 
-/* ---------- forge ---------- */
 $("forge").addEventListener("click", () => {
   const key = $("doctrine").value;
   if (!key) { $("targetNote").textContent = "Choisis une doctrine."; return; }
@@ -834,12 +825,11 @@ $("forge").addEventListener("click", () => {
   blood(); buzz(); score();
 
   if ($("autoMail").checked) {
-    $("lotNote").textContent = "Ouverture de Gmail — " + LOTS[S.lot].to.length + " destinataires.";
+    $("lotNote").textContent = "Ouverture de l'application Gmail — " + LOTS[S.lot].to.length + " destinataires.";
     mailApp(LOTS[S.lot].to, subj, body);
   }
 });
- 
-/* ---------- lots ---------- */
+
 LOTS.forEach((l, i) => {
   const b = document.createElement("button");
   b.textContent = l.n;
@@ -851,10 +841,6 @@ function drawLots() {
   $("lotNote").textContent = LOTS[S.lot].to.length + " destinataires · " + LOTS[S.lot].t;
 }
 
-$("copyBody").addEventListener("click", () => {
-  navigator.clipboard?.writeText($("body").value);
-  $("lotNote").textContent = "Corps copié.";
-});
 function mailParts(to, subject, body) {
   return {
     t: encodeURIComponent(to.join(",")),
@@ -902,11 +888,14 @@ function mailWeb(to, subject, body) {
   window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + p.t + "&su=" + p.s + "&body=" + p.b, "_blank", "noopener");
 }
 
+$("copyBody").addEventListener("click", () => {
+  navigator.clipboard?.writeText($("body").value);
+  $("lotNote").textContent = "Corps copié.";
+});
 $("mailApp").addEventListener("click", () => {
   mailApp(LOTS[S.lot].to, $("subj").textContent, $("body").value);
   $("lotNote").textContent = "Application Gmail — " + LOTS[S.lot].to.length + " destinataires.";
 });
-
 $("mailWeb").addEventListener("click", () => {
   mailWeb(LOTS[S.lot].to, $("subj").textContent, $("body").value);
   $("lotNote").textContent = "Composition web Gmail — " + LOTS[S.lot].to.length + " destinataires.";
@@ -915,32 +904,7 @@ $("mailWeb").addEventListener("click", () => {
 const am = localStorage.getItem("ars_automail");
 if (am !== null) $("autoMail").checked = am === "1";
 $("autoMail").addEventListener("change", () => localStorage.setItem("ars_automail", $("autoMail").checked ? "1" : "0"));
-  
-  if (!mobile) {
-    window.open(web, "_blank", "noopener");
-    return "web";
-  }
 
-  const t0 = Date.now();
-  const timer = setTimeout(() => {
-    if (document.visibilityState === "visible" && Date.now() - t0 > 800) {
-      window.location.href = web;
-    }
-  }, 1400);
-
-  document.addEventListener("visibilitychange", () => clearTimeout(timer), { once: true });
-  window.location.href = "googlegmail://co?to=" + t + "&subject=" + s + "&body=" + b;
-  return "app";
-}
-
-$("mailBtn").addEventListener("click", () => {
-  mailOpen(LOTS[S.lot].to, $("subj").textContent, $("body").value);
-  $("lotNote").textContent = "Gmail ouvert — " + LOTS[S.lot].to.length + " destinataires.";
-});
-
-const am = localStorage.getItem("ars_automail");
-if (am !== null) $("autoMail").checked = am === "1";
-$("autoMail").addEventListener("change", () => localStorage.setItem("ars_automail", $("autoMail").checked ? "1" : "0"));
 $("emlBtn").addEventListener("click", () => {
   const enc = (s) => btoa(String.fromCharCode.apply(null, new TextEncoder().encode(s)));
   const nl = "\r\n";
@@ -957,7 +921,6 @@ $("emlBtn").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 });
 
-/* ---------- arsenal ---------- */
 PAYLOADS.forEach((p) => {
   const c = document.createElement("div");
   c.className = "pcard";
@@ -983,16 +946,14 @@ $("pSend").addEventListener("click", () => {
   window.open("https://api.whatsapp.com/send?phone=" + d + "&text=" + encodeURIComponent($("pText").value), "_blank");
 });
 
-/* ---------- score ---------- */
 function score() {
   const sev = S.doctrine ? DOCTRINES[S.doctrine].sev : 0;
   const pct = Math.min(100, Math.round(Math.min(S.hits, 12) / 12 * 60 + (sev / 5) * 40));
   $("scoreFill").style.width = pct + "%";
   $("score").textContent = pct + " %";
   $("scoreNote").textContent = pct < 30 ? "Faible." : pct < 60 ? "Moyen." : pct < 85 ? "Élevé." : "Maximal.";
-    }
+}
 
- /* ---------- chrono ---------- */
 $("chronoBtn").addEventListener("click", () => {
   if (S.chrono) {
     clearInterval(S.chrono); S.chrono = null;
@@ -1014,7 +975,6 @@ $("chronoBtn").addEventListener("click", () => {
   }, 1000);
 });
 
-/* ---------- journal ---------- */
 async function drawJournal() {
   const rows = await logAll();
   $("journal").innerHTML = rows.slice(-40).reverse()
@@ -1061,7 +1021,6 @@ $("soundBtn").addEventListener("click", () => {
   $("soundBtn").setAttribute("aria-pressed", on ? "true" : "false");
 });
 
-/* ---------- boot ---------- */
 skullsStart();
 drawLots();
 drawJournal();
