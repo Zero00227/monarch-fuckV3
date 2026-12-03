@@ -123,9 +123,13 @@ select{appearance:none;cursor:pointer;
 .journal{margin-top:12px;max-height:260px;overflow-y:auto;font-size:10px;line-height:1.7;color:var(--dim)}
 .journal div{border-bottom:1px solid #17102a;padding:5px 0}
 .journal b{color:var(--cy)}
-
 .foot{text-align:center;font-size:9px;color:#3d3358;padding:18px;letter-spacing:1px}
 @media (prefers-reduced-motion:reduce){#skulls{display:none}}
+.sw{display:flex;align-items:center;gap:9px;margin-top:10px;cursor:pointer;font-size:10px;color:var(--dim);letter-spacing:.5px}
+.sw input{appearance:none;width:34px;height:19px;flex:0 0 34px;margin:0;background:#150f24;border:1px solid var(--line);border-radius:20px;position:relative;cursor:pointer;transition:.2s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#4a3d6b;transition:.2s}
+.sw input:checked{background:rgba(34,224,255,.25);border-color:var(--cy)}
+.sw input:checked::after{left:17px;background:var(--cy);box-shadow:0 0 8px var(--cy)}
 </style>
 </head>
 <body>
@@ -201,11 +205,15 @@ select{appearance:none;cursor:pointer;
     <div class="subj" id="subj"></div>
     <label>Corps</label>
     <textarea id="body" rows="12" spellcheck="false"></textarea>
-    <div class="inline">
+<div class="inline">
       <button class="ghost" id="copyBody">COPIER</button>
       <button class="ghost" id="mailBtn">GMAIL</button>
       <button class="ghost" id="emlBtn">.EML</button>
     </div>
+    <label class="sw">
+      <input type="checkbox" id="autoMail" checked>
+      <span>Ouvrir Gmail automatiquement, destinataires et texte prêts</span>
+    </label>
     <div class="lots" id="lots"></div>
     <p class="note" id="lotNote"></p>
   </div>
@@ -406,7 +414,7 @@ const BODIES = {
 
 const W = { p1: 12, p2: 14, p3: 14, p4: 8, p5: 12, p6: 10, p7: 8, p8: 10 };
 const WT = Object.values(W).reduce((a, b) => a + b, 0);
-  const S = { mode: "NUM", lvl: 1, doctrine: "", lot: 0, hits: 0, chrono: null, left: 0, rec: "" };
+  const S = { mode: "NUM", lvl: 1, doctrine: "", lot: 1, hits: 0, chrono: null, left: 0, rec: "" };
 
 /* ---------- effets ---------- */
 const SVG = '<svg viewBox="0 0 64 72"><path d="M32 3C15.5 3 5 14.8 5 30.2c0 10.6 5.6 17.4 12.4 21.3v8.1c0 4.9 3.9 8.4 8 8.4h13.2c4.1 0 8-3.5 8-8.4v-8.1C53.4 47.6 59 40.8 59 30.2C59 14.8 48.5 3 32 3z" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="21" cy="30" rx="6.6" ry="8.8" fill="currentColor" opacity=".9"/><ellipse cx="43" cy="30" rx="6.6" ry="8.8" fill="currentColor" opacity=".9"/><path d="M32 39.5l-4.6 8.6h9.2z" fill="currentColor"/><path d="M22.5 55v11M32 55v11M41.5 55v11" stroke="currentColor" stroke-width="2.4"/></svg>';
@@ -823,8 +831,12 @@ $("forge").addEventListener("click", () => {
   navigator.clipboard?.writeText(body).catch(() => {});
   logAdd("forge", num, DOCTRINES[key].name);
   blood(); buzz(); score();
-});
 
+  if ($("autoMail").checked) {
+    $("lotNote").textContent = "Ouverture de Gmail — " + LOTS[S.lot].to.length + " destinataires.";
+    mailOpen(LOTS[S.lot].to, subj, body);
+  }
+});
  
 /* ---------- lots ---------- */
 LOTS.forEach((l, i) => {
@@ -842,11 +854,38 @@ $("copyBody").addEventListener("click", () => {
   navigator.clipboard?.writeText($("body").value);
   $("lotNote").textContent = "Corps copié.";
 });
+function mailOpen(to, subject, body) {
+  const t = encodeURIComponent(to.join(","));
+  const s = encodeURIComponent(subject);
+  const b = encodeURIComponent(body);
+  const web = "https://mail.google.com/mail/?view=cm&fs=1&to=" + t + "&su=" + s + "&body=" + b;
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (!mobile) {
+    window.open(web, "_blank", "noopener");
+    return "web";
+  }
+
+  const t0 = Date.now();
+  const timer = setTimeout(() => {
+    if (document.visibilityState === "visible" && Date.now() - t0 > 800) {
+      window.location.href = web;
+    }
+  }, 1400);
+
+  document.addEventListener("visibilitychange", () => clearTimeout(timer), { once: true });
+  window.location.href = "googlegmail://co?to=" + t + "&subject=" + s + "&body=" + b;
+  return "app";
+}
+
 $("mailBtn").addEventListener("click", () => {
-  window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(LOTS[S.lot].to.join(","))
-    + "&su=" + encodeURIComponent($("subj").textContent)
-    + "&body=" + encodeURIComponent($("body").value), "_blank");
+  mailOpen(LOTS[S.lot].to, $("subj").textContent, $("body").value);
+  $("lotNote").textContent = "Gmail ouvert — " + LOTS[S.lot].to.length + " destinataires.";
 });
+
+const am = localStorage.getItem("ars_automail");
+if (am !== null) $("autoMail").checked = am === "1";
+$("autoMail").addEventListener("change", () => localStorage.setItem("ars_automail", $("autoMail").checked ? "1" : "0"));
 $("emlBtn").addEventListener("click", () => {
   const enc = (s) => btoa(String.fromCharCode.apply(null, new TextEncoder().encode(s)));
   const nl = "\r\n";
