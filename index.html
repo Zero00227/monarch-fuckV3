@@ -207,9 +207,10 @@ select{appearance:none;cursor:pointer;
     <textarea id="body" rows="12" spellcheck="false"></textarea>
 <div class="inline">
       <button class="ghost" id="copyBody">COPIER</button>
-      <button class="ghost" id="mailBtn">GMAIL</button>
+      <button class="ghost" id="mailApp">APP</button>
+      <button class="ghost" id="mailWeb">WEB</button>
       <button class="ghost" id="emlBtn">.EML</button>
-    </div>
+</div>
     <label class="sw">
       <input type="checkbox" id="autoMail" checked>
       <span>Ouvrir Gmail automatiquement, destinataires et texte prêts</span>
@@ -834,7 +835,7 @@ $("forge").addEventListener("click", () => {
 
   if ($("autoMail").checked) {
     $("lotNote").textContent = "Ouverture de Gmail — " + LOTS[S.lot].to.length + " destinataires.";
-    mailOpen(LOTS[S.lot].to, subj, body);
+    mailApp(LOTS[S.lot].to, subj, body);
   }
 });
  
@@ -854,13 +855,67 @@ $("copyBody").addEventListener("click", () => {
   navigator.clipboard?.writeText($("body").value);
   $("lotNote").textContent = "Corps copié.";
 });
-function mailOpen(to, subject, body) {
-  const t = encodeURIComponent(to.join(","));
-  const s = encodeURIComponent(subject);
-  const b = encodeURIComponent(body);
-  const web = "https://mail.google.com/mail/?view=cm&fs=1&to=" + t + "&su=" + s + "&body=" + b;
-  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+function mailParts(to, subject, body) {
+  return {
+    t: encodeURIComponent(to.join(",")),
+    s: encodeURIComponent(subject),
+    b: encodeURIComponent(body)
+  };
+}
 
+function mailApp(to, subject, body) {
+  const p = mailParts(to, subject, body);
+  const ua = navigator.userAgent;
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  const mailto = "mailto:" + p.t + "?subject=" + p.s + "&body=" + p.b;
+
+  let url = mailto;
+  if (android) {
+    url = "intent://co?to=" + p.t + "&subject=" + p.s + "&body=" + p.b
+        + "#Intent;scheme=googlegmail;package=com.google.android.gm;end";
+  } else if (ios) {
+    url = "googlegmail://co?to=" + p.t + "&subject=" + p.s + "&body=" + p.b;
+  }
+
+  const t0 = Date.now();
+  const timer = setTimeout(() => {
+    if (document.visibilityState === "visible" && Date.now() - t0 > 1200) {
+      window.location.href = mailto;
+    }
+  }, 2200);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") clearTimeout(timer);
+  }, { once: true });
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function mailWeb(to, subject, body) {
+  const p = mailParts(to, subject, body);
+  window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + p.t + "&su=" + p.s + "&body=" + p.b, "_blank", "noopener");
+}
+
+$("mailApp").addEventListener("click", () => {
+  mailApp(LOTS[S.lot].to, $("subj").textContent, $("body").value);
+  $("lotNote").textContent = "Application Gmail — " + LOTS[S.lot].to.length + " destinataires.";
+});
+
+$("mailWeb").addEventListener("click", () => {
+  mailWeb(LOTS[S.lot].to, $("subj").textContent, $("body").value);
+  $("lotNote").textContent = "Composition web Gmail — " + LOTS[S.lot].to.length + " destinataires.";
+});
+
+const am = localStorage.getItem("ars_automail");
+if (am !== null) $("autoMail").checked = am === "1";
+$("autoMail").addEventListener("change", () => localStorage.setItem("ars_automail", $("autoMail").checked ? "1" : "0"));
+  
   if (!mobile) {
     window.open(web, "_blank", "noopener");
     return "web";
